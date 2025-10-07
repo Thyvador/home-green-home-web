@@ -1,0 +1,110 @@
+'use client';
+
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { ApiError, User, UsersService } from '../services/api'; // Assuming UsersService handles auth and User model is generated
+
+interface AuthContextType {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  loading: boolean;
+  error: string | null;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // On mount, try to load token and user from localStorage or cookies
+    // For now, we'll simulate this. In a real app, you'd check HTTP-only cookies or localStorage.
+    const storedToken = localStorage.getItem('authToken');
+    const storedUser = localStorage.getItem('authUser');
+
+    if (storedToken && storedUser) {
+      setToken(storedToken);
+      setUser(JSON.parse(storedUser));
+      setIsAuthenticated(true);
+    }
+    setLoading(false);
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await UsersService.postUsersLogin( { email, password  });
+      const { token: newToken, user: newUser } = response;
+
+      if (!newToken || !newUser) {
+        throw new Error('Invalid login response');
+      }
+      setToken(newToken);
+      setUser(newUser);
+      setIsAuthenticated(true);
+      localStorage.setItem('authToken', newToken);
+      localStorage.setItem('authUser', JSON.stringify(newUser));
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message); // Or parse err.body for more specific error messages
+      } else {
+        setError('An unexpected error occurred during login.');
+      }
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const register = async (email: string, password: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await UsersService.postUsersRegister( { email, password });
+      await login(email, password);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('An unexpected error occurred during registration.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const logout = () => {
+    setToken(null);
+    setUser(null);
+    setIsAuthenticated(false);
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('authUser');
+    // In a real app, you might also want to call a backend logout endpoint
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, token, isAuthenticated, login, register, logout, loading, error }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};

@@ -10,7 +10,12 @@
     "generate-api": "openapi --input ../home-green-home-spec/technical/api.oas.yaml --output ./src/services/api --client axios"
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@formatjs/intl-localematcher": "^0.6.2",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "axios": "^1.12.2",
     "i18next": "^25.5.3",
     "negotiator": "^1.0.0",
     "next": "15.5.4",

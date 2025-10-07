@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { i18n } from '../i18n/i18n-config'
+import { i18n, Locale } from '../i18n/i18n-config'
 
 type Dictionary = {
   notFoundTitle: string
@@ -12,14 +12,14 @@ type Dictionary = {
 
 export default function NotFound() {
   const [dict, setDict] = useState<Dictionary | null>(null)
-  const [lang, setLang] = useState(i18n.defaultLocale)
+  const [lang, setLang] = useState<Locale>(i18n.defaultLocale)
 
   useEffect(() => {
     const pathname = window.location.pathname
     const langSegment = pathname.split('/')[1]
 
-    const currentLang = i18n.locales.includes(langSegment as string)
-      ? langSegment
+    const currentLang: Locale = [...i18n.locales].includes(langSegment as Locale)
+      ? langSegment as Locale
       : i18n.defaultLocale
 
     setLang(currentLang)

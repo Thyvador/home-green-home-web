@@ -1,97 +1,114 @@
 import Link from 'next/link';
 import { getDictionary } from '../../i18n/get-dictionary';
-import { Locale } from '../../i18n/i18n-config';
+import { i18n, Locale } from '../../i18n/i18n-config';
+import { Container, Box, Typography, Button, Grid, AppBar, Toolbar } from '@mui/material';
 
-export default async function HomePage({ params: { lang } }: { params: { lang: Locale } }) {
+export async function generateStaticParams() {
+  return i18n.locales.map((locale) => ({ lang: locale }));
+}
+
+export default async function HomePage(props: { params: Promise<{ lang: Locale }> }) {
+  const { lang } = await props.params;
   const dict = await getDictionary(lang);
 
-  const heroStyle = {
-    textAlign: 'center' as const,
-    padding: '100px 20px',
-    backgroundColor: '#f5fbf7',
-  };
-
-  const sectionStyle = {
-    padding: '60px 20px',
-    textAlign: 'center' as const,
-  };
-
-  const h1Style = {
-    fontSize: '3rem',
-    margin: '0 0 20px 0',
-    color: '#056B5C',
-  };
-
-  const h2Style = {
-    fontSize: '2rem',
-    margin: '0 0 40px 0',
-    color: '#056B5C',
-  };
-
-  const pStyle = {
-    fontSize: '1.2rem',
-    lineHeight: '1.6',
-    maxWidth: '800px',
-    margin: '0 auto 40px auto',
-  };
-
-  const ctaButtonStyle = {
-    display: 'inline-block',
-    padding: '15px 30px',
-    backgroundColor: '#FF7F11',
-    color: '#fff',
-    textDecoration: 'none',
-    borderRadius: '5px',
-    fontSize: '1.2rem',
-  };
-
-  const stepsContainerStyle = {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '40px',
-    flexWrap: 'wrap' as const,
-  };
-
-  const stepStyle = {
-    maxWidth: '300px',
-  };
-
   return (
-    <div>
-      <header style={heroStyle}>
-        <h1 style={h1Style}>{dict.heroTitle}</h1>
-        <p style={pStyle}>{dict.heroSubtitle}</p>
-        <Link href={`/${lang}/register`} style={ctaButtonStyle}>
-          {dict.getStarted}
-        </Link>
-      </header>
+    <Box component="div">
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            {dict.appTitle}
+          </Typography>
+          <Link href={`/${lang}/login`} passHref>
+            <Button color="inherit">{dict.login}</Button>
+          </Link>
+          <Link href={`/${lang}/register`} passHref>
+            <Button color="inherit">{dict.register}</Button>
+          </Link>
+        </Toolbar>
+      </AppBar>
 
-      <section style={sectionStyle}>
-        <h2 style={h2Style}>{dict.howItWorksTitle}</h2>
-        <div style={stepsContainerStyle}>
-          <div style={stepStyle}>
-            <h3>{dict.step1Title}</h3>
-            <p>{dict.step1Text}</p>
-          </div>
-          <div style={stepStyle}>
-            <h3>{dict.step2Title}</h3>
-            <p>{dict.step2Text}</p>
-          </div>
-          <div style={stepStyle}>
-            <h3>{dict.step3Title}</h3>
-            <p>{dict.step3Text}</p>
-          </div>
-        </div>
-      </section>
+      <Box
+        component="header"
+        sx={{
+          textAlign: 'center',
+          py: 12,
+          backgroundColor: 'primary.light',
+          color: 'primary.contrastText',
+        }}
+      >
+        <Container>
+          <Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
+            {dict.heroTitle}
+          </Typography>
+          <Typography variant="h5" component="p" sx={{ mb: 4, maxWidth: '800px', mx: 'auto' }}>
+            {dict.heroSubtitle}
+          </Typography>
+          <Link href={`/${lang}/register`} passHref>
+            <Button variant="contained" color="secondary" size="large">
+              {dict.getStarted}
+            </Button>
+          </Link>
+        </Container>
+      </Box>
 
-      <section style={{ ...sectionStyle, backgroundColor: '#f5fbf7' }}>
-        <h2 style={h2Style}>{dict.missionTitle}</h2>
-        <p style={pStyle}>{dict.missionText}</p>
-      </section>
+      <Box component="section" sx={{ py: 8, textAlign: 'center' }}>
+        <Container>
+          <Typography variant="h3" component="h2" gutterBottom sx={{ fontWeight: 'bold', color: 'primary.main' }}>
+            {dict.howItWorksTitle}
+          </Typography>
+          <Grid container spacing={4} justifyContent="center" sx={{ mt: 4 }}>
+            <Grid item xs={12} sm={4}>
+              <Box>
+                <Typography variant="h5" component="h3" gutterBottom>
+                  {dict.step1Title}
+                </Typography>
+                <Typography variant="body1">{dict.step1Text}</Typography>
+              </Box>
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <Box>
+                <Typography variant="h5" component="h3" gutterBottom>
+                  {dict.step2Title}
+                </Typography>
+                <Typography variant="body1">{dict.step2Text}</Typography>
+              </Box>
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <Box>
+                <Typography variant="h5" component="h3" gutterBottom>
+                  {dict.step3Title}
+                </Typography>
+                <Typography variant="body1">{dict.step3Text}</Typography>
+              </Box>
+            </Grid>
+          </Grid>
+        </Container>
+      </Box>
 
-      <footer style={{...sectionStyle, padding: '20px', backgroundColor: '#333', color: '#fff'}}>
-        <p>{dict.copyright}</p>
-      </footer>
-    </div>
+      <Box component="section" sx={{ py: 8, textAlign: 'center', backgroundColor: 'primary.light', color: 'primary.contrastText' }}>
+        <Container>
+          <Typography variant="h3" component="h2" gutterBottom sx={{ fontWeight: 'bold' }}>
+            {dict.missionTitle}
+          </Typography>
+          <Typography variant="h5" component="p" sx={{ maxWidth: '800px', mx: 'auto' }}>
+            {dict.missionText}
+          </Typography>
+        </Container>
+      </Box>
+
+      <Box
+        component="footer"
+        sx={{
+          py: 3,
+          textAlign: 'center',
+          backgroundColor: '#333',
+          color: '#fff',
+        }}
+      >
+        <Container>
+          <Typography variant="body2">{dict.copyright}</Typography>
+        </Container>
+      </Box>
+    </Box>
   );
 }
