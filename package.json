@@ -6,20 +6,27 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "generate-api": "openapi --input ../home-green-home-spec/technical/api.oas.yaml --output ./src/services/api --client axios"
   },
   "dependencies": {
+    "@formatjs/intl-localematcher": "^0.6.2",
+    "i18next": "^25.5.3",
+    "negotiator": "^1.0.0",
+    "next": "15.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.4"
+    "react-i18next": "^16.0.0"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@eslint/eslintrc": "^3",
+    "@types/negotiator": "^0.6.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
-    "@eslint/eslintrc": "^3"
+    "openapi-typescript-codegen": "^0.29.0",
+    "typescript": "^5"
   }
 }
