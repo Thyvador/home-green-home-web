@@ -4,7 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../contexts/AuthContext';
-import { Container, Box, Typography, TextField, Button, CircularProgress, Alert } from '@mui/material';
+import { Container, Box, Typography, TextField, Button, CircularProgress, Alert, IconButton, InputAdornment } from '@mui/material';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -13,6 +15,12 @@ const RegisterPage: React.FC = () => {
   const { register, loading, error } = useAuth();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+
+  const [showAllPasswords, setShowAllPasswords] = useState(false);
+
+  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+  };
 
   useEffect(() => {
     setIsClient(true);
@@ -26,7 +34,6 @@ const RegisterPage: React.FC = () => {
     }
     try {
       await register(email, password);
-      router.push('login'); // Redirect to login after successful registration
     } catch (err) {
       // Error is already handled and set in AuthContext
     }
@@ -72,11 +79,25 @@ const RegisterPage: React.FC = () => {
             fullWidth
             name="password"
             label="Password"
-            type="password"
+            type={showAllPasswords ? 'text' : 'password'}
             id="password"
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onMouseDown={() => setShowAllPasswords(true)}
+                    onMouseUp={() => setShowAllPasswords(false)}
+                    edge="end"
+                  >
+                    {showAllPasswords ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
           />
           <TextField
             margin="normal"
@@ -84,11 +105,25 @@ const RegisterPage: React.FC = () => {
             fullWidth
             name="confirm-password"
             label="Confirm Password"
-            type="password"
+            type={showAllPasswords ? 'text' : 'password'}
             id="confirm-password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle confirm password visibility"
+                    onMouseDown={() => setShowAllPasswords(true)}
+                    onMouseUp={() => setShowAllPasswords(false)}
+                    edge="end"
+                  >
+                    {showAllPasswords ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
           />
           {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
           <Button

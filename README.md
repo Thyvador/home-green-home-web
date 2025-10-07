@@ -45,10 +45,10 @@ This is a high-level TODO list for the Minimum Viable Product (MVP) of the Home 
 - [x] Implement basic internationalization (i18n) structure.
 
 ## Epic: User Authentication
-- [ ] **Registration Page:** Create a form for users to sign up with email and password.
-- [ ] **Login Page:** Create a form for users to log in.
-- [ ] **Session Management:** Implement token-based session management to handle user authentication state.
-- [ ] **Protected Routes:** Ensure that pages like the dashboard and profile are only accessible to logged-in users.
+- [x] **Registration Page:** Create a form for users to sign up with email and password.
+- [x] **Login Page:** Create a form for users to log in.
+- [x] **Session Management:** Implement token-based session management to handle user authentication state.
+- [x] **Protected Routes:** Ensure that pages like the dashboard and profile are only accessible to logged-in users.
 
 ## Epic: Public Pages
 - [x] **Landing Page:** Create a public-facing home page to present the product and its mission.

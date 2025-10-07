@@ -20,7 +20,7 @@ export type OpenAPIConfig = {
 };
 
 export const OpenAPI: OpenAPIConfig = {
-    BASE: 'https://api.homegreenhome.com/v1',
+    BASE: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.homegreenhome.com/v1',
     VERSION: '1.0.0',
     WITH_CREDENTIALS: false,
     CREDENTIALS: 'include',

@@ -1,7 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ApiError, User, UsersService } from '../services/api'; // Assuming UsersService handles auth and User model is generated
+import { OpenAPI } from '../services/api/core/OpenAPI';
 
 interface AuthContextType {
   user: User | null;
@@ -26,10 +28,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
+    // Set the API base URL dynamically
+    OpenAPI.BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.homegreenhome.com/v1';
+
     // On mount, try to load token and user from localStorage or cookies
-    // For now, we'll simulate this. In a real app, you'd check HTTP-only cookies or localStorage.
     const storedToken = localStorage.getItem('authToken');
     const storedUser = localStorage.getItem('authUser');
 
@@ -49,7 +54,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const { token: newToken, user: newUser } = response;
 
       if (!newToken || !newUser) {
-        throw new Error('Invalid login response');
+        throw new Error(t('loginPage.invalidLoginResponse'));
       }
       setToken(newToken);
       setUser(newUser);
@@ -60,7 +65,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (err instanceof ApiError) {
         setError(err.message); // Or parse err.body for more specific error messages
       } else {
-        setError('An unexpected error occurred during login.');
+        setError(t('loginPage.unexpectedLoginError'));
       }
       setIsAuthenticated(false);
     } finally {

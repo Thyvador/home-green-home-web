@@ -18,5 +18,20 @@
   "goToHomePage": "Go to Home Page",
   "appTitle": "Home Green Home",
   "login": "Login",
-  "register": "Register"
+  "register": "Register",
+  "loginPage.signInTitle": "Sign in to your account",
+  "loginPage.emailAddress": "Email Address",
+  "loginPage.password": "Password",
+  "loginPage.signInButton": "Sign in",
+  "loginPage.forgotPassword": "Forgot password?",
+  "loginPage.registerForFree": "Register for free",
+  "loginPage.unexpectedLoginError": "An unexpected error occurred during login.",
+  "loginPage.invalidLoginResponse": "Invalid login response",
+  "dashboard.title": "Dashboard",
+  "dashboard.welcomeMessage": "Welcome to your Dashboard!",
+  "dashboard.quickStats": "Quick Stats",
+  "dashboard.stat1": "Total Challenges Completed: 15",
+  "dashboard.stat2": "Current Eco-Score: 850",
+  "dashboard.recentActivity": "Recent Activity",
+  "dashboard.activityPlaceholder": "No recent activity to display."
 }

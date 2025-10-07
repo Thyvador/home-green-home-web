@@ -24,6 +24,12 @@ function getLocale(request: NextRequest): string | undefined {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+
+  // Explicitly ignore API routes
+  if (pathname.startsWith('/api/users')) {
+    return NextResponse.next();
+  }
+
   const authToken = request.cookies.get('authToken'); // Get token from cookie
 
   const protectedRoutes = ['/dashboard', '/challenges', '/profile', '/badges']; // Define your protected routes
