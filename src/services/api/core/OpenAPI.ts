@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { ApiRequestOptions } from './ApiRequestOptions';
 
+
 type Resolver<T> = (options: ApiRequestOptions) => Promise<T>;
 type Headers = Record<string, string>;
 
@@ -24,7 +25,12 @@ export const OpenAPI: OpenAPIConfig = {
     VERSION: '1.0.0',
     WITH_CREDENTIALS: false,
     CREDENTIALS: 'include',
-    TOKEN: undefined,
+    TOKEN: async () => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('authToken');
+        }
+        return undefined;
+    },
     USERNAME: undefined,
     PASSWORD: undefined,
     HEADERS: undefined,

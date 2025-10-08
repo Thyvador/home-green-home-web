@@ -53,6 +53,10 @@ This is a high-level TODO list for the Minimum Viable Product (MVP) of the Home 
 ## Epic: Public Pages
 - [x] **Landing Page:** Create a public-facing home page to present the product and its mission.
 
+## Epic: User customisation
+- [x] **Select Environment:** Select between city or country side environment
+- [x] **Select global objectives:** Chose in a set of global objectives
+
 ## Epic: Dashboard
 - [ ] **Dashboard Page:** Create the main landing page for logged-in users.
 - [ ] **Display Daily Challenges:** Show a section with challenges for the user to engage with.

@@ -2,4 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type Objective = string;
+export type ObjectiveRef = string;
+export type Objective = {
+    id: string;
+    title: string;
+    description: string;
+};

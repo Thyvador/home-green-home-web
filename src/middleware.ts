@@ -32,15 +32,13 @@ export function middleware(request: NextRequest) {
 
   const authToken = request.cookies.get('authToken'); // Get token from cookie
 
-  const protectedRoutes = ['/dashboard', '/challenges', '/profile', '/badges']; // Define your protected routes
   const publicRoutes = ['/login', '/register', '/']; // Define your public routes
 
   // Check if the current path is a protected route
-  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
   const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route));
 
   // Redirect unauthenticated users from protected routes to login
-  if (isProtectedRoute && !authToken) {
+  if (!isPublicRoute && !authToken) {
     const locale = getLocale(request);
     return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
   }
@@ -48,6 +46,7 @@ export function middleware(request: NextRequest) {
   // Redirect authenticated users from login/register to dashboard
   if ((pathname.startsWith('/login') || pathname.startsWith('/register')) && authToken) {
     const locale = getLocale(request);
+    console.log('Redirecting to dashboard');
     return NextResponse.redirect(new URL(`/${locale}/dashboard`, request.url));
   }
 

@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import { connectToDatabase } from '../../../../lib/mongodb';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { ObjectId } from 'mongodb';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey';
+const AUTH_TOKEN_SECRET = process.env.AUTH_TOKEN_SECRET ;
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET;
 
 export async function POST(request: Request) {
+  if (!AUTH_TOKEN_SECRET || !REFRESH_TOKEN_SECRET) {
+    return NextResponse.json({ message: 'Server configuration error' }, { status: 500 });
+  }
   try {
     const { email, password } = await request.json();
 
@@ -29,8 +32,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Invalid credentials' }, { status: 401 });
     }
 
-    // Generate JWT token
-    const token = jwt.sign({ userId: user._id.toString(), email: user.email }, JWT_SECRET, { expiresIn: '1h' });
+    // Generate JWT tokens
+    const authToken = jwt.sign({ userId: user._id.toString(), email: user.email }, AUTH_TOKEN_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign({ userId: user._id.toString() }, REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
 
     const userResponse = {
       id: user._id.toString(),
@@ -38,7 +42,7 @@ export async function POST(request: Request) {
       name: user.name || '',
     };
 
-    return NextResponse.json({ user: userResponse, token });
+    return NextResponse.json({ user: userResponse, authToken, refreshToken });
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

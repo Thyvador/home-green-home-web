@@ -14,6 +14,7 @@ interface AuthContextType {
   logout: () => void;
   loading: boolean;
   error: string | null;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -36,9 +37,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     // On mount, try to load token and user from localStorage or cookies
     const storedToken = localStorage.getItem('authToken');
+    const storedRefreshToken = localStorage.getItem('refreshToken');
     const storedUser = localStorage.getItem('authUser');
 
-    if (storedToken && storedUser) {
+    if (storedToken && storedRefreshToken && storedUser) {
       setToken(storedToken);
       setUser(JSON.parse(storedUser));
       setIsAuthenticated(true);
@@ -51,15 +53,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setError(null);
     try {
       const response = await UsersService.postUsersLogin( { email, password  });
-      const { token: newToken, user: newUser } = response;
+      const { authToken: newToken, refreshToken: newRefreshToken, user: newUser } = response;
 
-      if (!newToken || !newUser) {
+      if (!newToken || !newRefreshToken || !newUser) {
         throw new Error(t('loginPage.invalidLoginResponse'));
       }
       setToken(newToken);
       setUser(newUser);
       setIsAuthenticated(true);
       localStorage.setItem('authToken', newToken);
+      localStorage.setItem('refreshToken', newRefreshToken);
       localStorage.setItem('authUser', JSON.stringify(newUser));
     } catch (err) {
       if (err instanceof ApiError) {
@@ -95,12 +98,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUser(null);
     setIsAuthenticated(false);
     localStorage.removeItem('authToken');
+    localStorage.removeItem('refreshToken');
     localStorage.removeItem('authUser');
     // In a real app, you might also want to call a backend logout endpoint
   };
 
+  const refreshUser = async () => {
+    if (isAuthenticated && token) {
+      try {
+        const refreshedUser = await UsersService.getUsersMe();
+        setUser(refreshedUser);
+        localStorage.setItem('authUser', JSON.stringify(refreshedUser));
+      } catch (err) {
+        console.error("Failed to refresh user data:", err);
+        // Optionally, log out the user if refresh fails due to invalid token
+        logout();
+      }
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated, login, register, logout, loading, error }}>
+    <AuthContext.Provider value={{ user, token, isAuthenticated, login, register, logout, loading, error, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

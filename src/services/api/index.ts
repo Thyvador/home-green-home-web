@@ -18,7 +18,7 @@ export type { GlobalProgress } from './models/GlobalProgress';
 export type { LoginRequest } from './models/LoginRequest';
 export type { LoginResponse } from './models/LoginResponse';
 export type { Name } from './models/Name';
-export type { Objective } from './models/Objective';
+export type { ObjectiveRef as Objective } from './models/ObjectiveRef';
 export type { Password } from './models/Password';
 export type { User } from './models/User';
 export type { UserBase } from './models/UserBase';

@@ -7,6 +7,7 @@ import type { Password } from './Password';
 import type { UserBase } from './UserBase';
 export type User = (UserBase & {
     password?: Password;
+    newPassword?: Password;
     environment?: Environment;
     objectives?: Array<string>;
 });

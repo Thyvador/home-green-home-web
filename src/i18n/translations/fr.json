@@ -17,6 +17,7 @@
   "notFoundPun": "Ne restez pas planté là, on vous guide.",
   "goToHomePage": "Retour à l'accueil",
   "appTitle": "Home Green Home",
+  "logout": "Déconnexion",
   "loginPage.signInTitle": "Connectez-vous à votre compte",
   "loginPage.emailAddress": "Adresse e-mail",
   "loginPage.password": "Mot de passe",
@@ -31,5 +32,15 @@
   "dashboard.stat1": "Défis terminés : 15",
   "dashboard.stat2": "Éco-score actuel : 850",
   "dashboard.recentActivity": "Activité récente",
-  "dashboard.activityPlaceholder": "Aucune activité récente à afficher."
+  "dashboard.activityPlaceholder": "Aucune activité récente à afficher.",
+  "dashboard.firstConnectionSaved": "Informations de bienvenue enregistrées avec succès !",
+  "dashboard.firstConnectionSaveFailed": "Échec de l'enregistrement des informations de bienvenue.",
+  "dashboard.welcomeToHomeGreenHome": "Bienvenue chez Home Green Home !",
+  "dashboard.firstConnectionMessage": "Il semble que ce soit votre première connexion. Veuillez nous en dire un peu plus sur vous pour commencer.",
+  "dashboard.saveAndContinue": "Enregistrer et continuer",
+  "dashboard.nameUpdateFailed": "Échec de la mise à jour du nom.",
+  "dashboard.objectivesUpdateFailed": "Échec de la mise à jour des objectifs.",
+  "dashboard.environmentUpdateFailed": "Échec de la mise à jour de l'environnement.",
+  "dashboard.yourObjectives": "Vos Objectifs",
+  "dashboard.noObjectivesSelected": "Aucun objectif sélectionné pour le moment."
 }

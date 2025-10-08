@@ -291,8 +291,34 @@ export const catchErrorCodes = (options: ApiRequestOptions, result: ApiResult): 
  * @returns CancelablePromise<T>
  * @throws ApiError
  */
-export const request = <T>(config: OpenAPIConfig, options: ApiRequestOptions, axiosClient: AxiosInstance = axios): CancelablePromise<T> => {
+let isRefreshing = false;
+let failedQueue: { resolve: (value?: any) => void; reject: (reason?: any) => void; originalRequest: ApiRequestOptions }[] = [];
+
+const processQueue = (error: any|null, OpenAPI: any | null=null, token: string | null = null, axiosClient: any|null=null) => {
+    failedQueue.forEach(prom => {
+        if (error) {
+            prom.reject(error);
+            return;
+        }
+        const newOptions = {
+            ...prom.originalRequest,
+            headers: {
+                ...prom.originalRequest.headers,
+                'Authorization': `Bearer ${token}`
+            }
+        };
+        request(OpenAPI, newOptions, axiosClient, true)
+            .then(res => prom.resolve(res))
+            .catch(err => prom.reject(err));
+    });
+    failedQueue = [];
+};
+
+
+export const request = <T>(config: OpenAPIConfig, options: ApiRequestOptions, axiosClient: AxiosInstance = axios, retried=false): CancelablePromise<T> => {
     return new CancelablePromise(async (resolve, reject, onCancel) => {
+        const originalRequest = { ...options };
+
         try {
             const url = getUrl(config, options);
             const formData = getFormData(options);
@@ -317,7 +343,73 @@ export const request = <T>(config: OpenAPIConfig, options: ApiRequestOptions, ax
                 resolve(result.body);
             }
         } catch (error) {
-            reject(error);
+            if (retried) {
+                reject(error);
+            }
+            if (error instanceof ApiError && error.status === 401) {
+                const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refreshToken') : null;
+
+                if (refreshToken) {
+                    if (isRefreshing) {
+                        // If a refresh is already in progress, queue the failed request
+                        new Promise<string | null>((res, rej) => {
+                            failedQueue.push({ resolve: res, reject: rej, originalRequest });
+                        }).then(() => {
+                            // After refresh, retry the original request
+                            // Explicitly set the Authorization header for the retried original request
+                            const newAuthToken = typeof window !== 'undefined' ? localStorage.getItem('authToken') : null;
+                            const newOptions = {
+                                ...originalRequest,
+                                headers: {
+                                    ...originalRequest.headers,
+                                    'Authorization': `Bearer ${newAuthToken}`
+                                }
+                            };
+                            request(config, newOptions, axios, true).then(resolve).catch(reject);
+                        }).catch(err => {
+                            reject(err);
+                        });
+                    } else {
+                        isRefreshing = true;
+                        try {
+                            const refreshResponse = await axiosClient.post(`${config.BASE}/users/refresh-token`, { refreshToken });
+                            const newAuthToken = refreshResponse.data?.authToken;
+                            const newRefreshToken = refreshResponse.data?.refreshToken;
+
+                            if (newAuthToken && newRefreshToken) {
+                                if (typeof window !== 'undefined') {
+                                    localStorage.setItem('authToken', newAuthToken);
+                                    localStorage.setItem('refreshToken', newRefreshToken);
+                                }
+                                isRefreshing = false;
+                                processQueue(null,config, newAuthToken, axios,);
+                                // Retry the original request with the new token
+                                const newOptions = {
+                                    ...originalRequest,
+                                    headers: {
+                                        ...originalRequest.headers,
+                                        'Authorization': `Bearer ${newAuthToken}`
+                                    }
+                                };
+                                request(config, newOptions, axios, true).then(resolve).catch(reject);
+                            } else {
+                                isRefreshing = false;
+                                processQueue(error);
+                                reject(error);
+                            }
+                        } catch (refreshError) {
+                            isRefreshing = false;
+                            processQueue(refreshError);
+                            reject(refreshError);
+                        }
+                    }
+                } else {
+                    // No refresh token available, or refresh failed
+                    reject(error);
+                }
+            } else {
+                reject(error);
+            }
         }
     });
 };

@@ -1,33 +1,8 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '../../../../lib/mongodb';
-import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import { ObjectId } from 'mongodb';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey';
-
-interface JwtPayload {
-  userId: string;
-  email: string;
-}
-
-async function verifyToken(request: Request): Promise<string | null> {
-  const authorizationHeader = request.headers.get('Authorization');
-  if (!authorizationHeader) {
-    return null;
-  }
-
-  const token = authorizationHeader.split(' ')[1];
-  if (!token) {
-    return null;
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
-    return decoded.userId;
-  } catch (error) {
-    return null;
-  }
-}
+import { verifyToken } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -49,6 +24,9 @@ export async function GET(request: Request) {
       id: user._id.toString(),
       email: user.email,
       name: user.name || '',
+      objectives: user.objectives || [],
+      environment: user.environment || null,
+      badges: user.badges || [],
     };
 
     return NextResponse.json(userResponse);
@@ -61,6 +39,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const userId = await verifyToken(request);
+    console.log('Authenticated userId:', userId);
     if (!userId) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
@@ -69,14 +48,55 @@ export async function PUT(request: Request) {
     const usersCollection = db.collection('users');
 
     const body = await request.json();
-    const { name } = body; // Only allow updating name for now
+    const {     
+      password,
+        newPassword,
+        environment,
+        objectives 
+      }: 
+      {
+        password: string,
+        newPassword: string,
+        environment: string,
+        objectives: Array<string> 
+      } = body; 
 
-    await usersCollection.updateOne(
+
+      const user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+      if (!user) {
+        return NextResponse.json({ message: 'User not found' }, { status: 404 });
+      }
+
+    if (newPassword) {
+      if (!password) { 
+        return NextResponse.json({ message: 'Current password is required to set a new password' }, { status: 400 });
+      }
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        return NextResponse.json({ message: 'Current password is incorrect' }, { status: 403 });
+      }
+      user.password = await bcrypt.hash(newPassword, 10);
+    }
+    if (environment) {
+      user.environment = environment;
+    }
+    if (objectives) {
+      user.objectives = objectives;
+    }
+    if (body.name) {
+      user.name = body.name;
+    }
+
+    // Update the user in the database
+
+    const updatedUser = await usersCollection.updateOne(
       { _id: new ObjectId(userId) },
-      { $set: { name } }
+      { $set: { ...user } }
     );
 
-    return NextResponse.json({ message: 'User updated successfully' });
+    console.log('User update result:', updatedUser);
+
+    return NextResponse.json(updatedUser);
   } catch (error) {
     console.error('PUT /users/me error:', error);
     return NextResponse.json({ message: 'Internal server error' }, { status: 500 });

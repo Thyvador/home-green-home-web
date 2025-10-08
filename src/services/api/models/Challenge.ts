@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { Challenge_Type } from './Challenge_Type';
 import type { Environment } from './Environment';
-import type { Objective } from './Objective';
+import type { ObjectiveRef } from './ObjectiveRef';
 export type Challenge = {
     _id?: string;
     name?: string;
@@ -12,6 +12,6 @@ export type Challenge = {
     type?: Challenge_Type;
     environment?: Environment;
     points?: number;
-    relatedObjectives?: Array<Objective>;
+    relatedObjectives?: Array<ObjectiveRef>;
 };
 
