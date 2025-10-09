@@ -2,13 +2,12 @@
 import React, { useState, useEffect } from 'react';
 import { TextField, Button, Box, Alert, Checkbox, FormControlLabel, FormGroup, Typography } from '@mui/material';
 import { UsersService } from '@/services/api/services/UsersService';
-import { ObjectivesService } from '@/services/api/services/ObjectivesService';
 import { User } from '@/services/api';
-import { Locale } from '@/i18n/i18n-config';
 import { Objective } from '@/services/api/models/Objective';
 import { Environment } from '@/services/api/models/Environment';
 import { Select, MenuItem, InputLabel, FormControl } from '@mui/material';
 import { TFunction } from 'react-i18next';
+import { useObjectives } from '@/contexts/ObjectivesContext';
 
 interface UserProfileFormProps {
   user: User | null;
@@ -16,7 +15,6 @@ interface UserProfileFormProps {
   onUpdateSuccess?: (message: string) => void;
   onUpdateError?: (message: string) => void;
   hideActionButtons?: boolean;
-  currentLang: Locale;
   t: TFunction; // Accept t as a prop
 }
 
@@ -24,11 +22,11 @@ const UserProfileForm = React.forwardRef<{
   handleNameUpdate: () => Promise<boolean>;
   handleObjectivesUpdate: () => Promise<boolean>;
   handleEnvironmentUpdate: () => Promise<boolean>;
-}, UserProfileFormProps>(({ user, refreshUser, onUpdateSuccess, onUpdateError, hideActionButtons,currentLang,  t }, ref) => {
+}, UserProfileFormProps>(({ user, refreshUser, onUpdateSuccess, onUpdateError, hideActionButtons, t }, ref) => {
+  const { allAvailableObjectives, loadingObjectives, errorObjectives } = useObjectives();
 
   const [editableName, setEditableName] = useState(user?.name || '');
   const [selectedObjectives, setSelectedObjectives] = useState<string[]>(user?.objectives || []);
-  const [allAvailableObjectives, setAllAvailableObjectives] = useState<Objective[]>([]);
   const [selectedEnvironment, setSelectedEnvironment] = useState<Environment>(user?.environment || Environment.CITY);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -37,20 +35,6 @@ const UserProfileForm = React.forwardRef<{
     setSelectedObjectives(user?.objectives || []);
     setSelectedEnvironment(user?.environment || Environment.CITY);
   }, [user]);
-
-  useEffect(() => {
-    const fetchObjectives = async () => {
-      try {
-        const objectives = await ObjectivesService.getObjectives(currentLang as Locale);
-        setAllAvailableObjectives(objectives);
-      } catch (error: any) {
-        setMessage({ type: 'error', text: error.body?.message || t('profilePage.fetchObjectivesFailed') });
-        onUpdateError?.(error.body?.message || t('profilePage.fetchObjectivesFailed'));
-      }
-    };
-
-    fetchObjectives();
-  }, [t, onUpdateError]);
 
   const handleNameUpdate = async () => {
     setMessage(null);

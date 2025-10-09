@@ -5,11 +5,13 @@ import { Container, Box, Typography, List, ListItem, ListItemText, Dialog, Dialo
 import { useAuth } from '@/contexts/AuthContext';
 import UserProfileForm from '@/components/UserProfileForm';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useObjectives } from '@/contexts/ObjectivesContext';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
   const { currentLang } = useLanguage();
+  const { allAvailableObjectives } = useObjectives();
 
   const [showFirstConnectionModal, setShowFirstConnectionModal] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -61,14 +63,9 @@ export default function DashboardPage() {
           <Typography component="h2" variant="h5" gutterBottom>
             {t('dashboard.quickStats')}
           </Typography>
-          <List>
-            <ListItem>
-              <ListItemText primary={t('dashboard.stat1')} />
-            </ListItem>
-            <ListItem>
-              <ListItemText primary={t('dashboard.stat2')} />
-            </ListItem>
-          </List>
+          <Typography variant="body2">
+            {t('dashboard.underConstruction')}
+          </Typography>
         </Box>
 
         <Box sx={{ width: '100%', mt: 4 }}>
@@ -77,11 +74,14 @@ export default function DashboardPage() {
           </Typography>
           {user?.objectives && user.objectives.length > 0 ? (
             <List>
-              {user.objectives.map((objective, index) => (
-                <ListItem key={index}>
-                  <ListItemText primary={objective} />
-                </ListItem>
-              ))}
+              {user.objectives.map((objectiveId, index) => {
+                const objective = allAvailableObjectives.find(obj => obj.id === objectiveId);
+                return objective ? (
+                  <ListItem key={index}>
+                    <ListItemText primary={objective.title} />
+                  </ListItem>
+                ) : null;
+              })}
             </List>
           ) : (
             <Typography variant="body2">
